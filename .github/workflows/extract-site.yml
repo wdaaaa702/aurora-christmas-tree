@@ -1,0 +1,35 @@
+name: Extract site files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aurora-christmas-tree-netlify.zip'
+      - '.github/workflows/extract-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip into repository root
+        run: |
+          if [ -f aurora-christmas-tree-netlify.zip ]; then
+            unzip -o aurora-christmas-tree-netlify.zip -d .
+            rm aurora-christmas-tree-netlify.zip
+          fi
+      - name: Commit extracted files
+        run: |
+          git config user.name "wdaaaa702"
+          git config user.email "2323115839@qq.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Extract site files from zip"
+            git push
+          fi
