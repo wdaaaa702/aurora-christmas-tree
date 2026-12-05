@@ -1,0 +1,1 @@
+import{c as o,j as t,r,E as s,A as n}from"./ErrorBoundary-Blj2hZmI.js";const e=document.getElementById("root");e?o.createRoot(e).render(t.jsx(r.StrictMode,{children:t.jsx(s,{children:t.jsx(n,{theme:"christmas"})})})):document.body.textContent="页面缺少挂载节点（#root），请重新部署。";
