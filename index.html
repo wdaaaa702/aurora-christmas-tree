@@ -3,16 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <!-- 允许用户缩放（原 maximum-scale=1.0, user-scalable=no 违反 WCAG 1.4.4） -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="极光圣诞树 — 深冬夜晚雪山与极光下的交互式 3D 圣诞树，支持相册、手势与音乐律动。" />
+    <meta name="theme-color" content="#0a1633" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Open Graph：微信 / X / QQ 分享缩略图与标题 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="极光圣诞树 · Aurora Noël" />
+    <meta property="og:title" content="极光圣诞树 · Aurora Noël" />
+    <meta property="og:description" content="深冬夜晚雪山与极光下的交互式 3D 圣诞树，支持相册、手势与音乐律动。" />
+    <meta property="og:url" content="https://wdaaaa702.github.io/aurora-christmas-tree/" />
+    <meta property="og:image" content="https://wdaaaa702.github.io/aurora-christmas-tree/photos/cake.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="极光圣诞树 · Aurora Noël" />
+    <meta name="twitter:description" content="深冬夜晚雪山与极光下的交互式 3D 圣诞树。" />
+    <meta name="twitter:image" content="https://wdaaaa702.github.io/aurora-christmas-tree/photos/cake.jpg" />
+
     <title>极光圣诞树 · Aurora Noël</title>
-    <!-- No external fonts: fully offline. Typography uses the system serif
-         stack (Georgia / Songti SC / Noto Serif SC if installed locally). -->
+    <!-- No external fonts: system serif stack (Georgia / Songti SC / Noto Serif SC). -->
     <script type="module" crossorigin src="./assets/main-Iu-kbCzY.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/ErrorBoundary-B2qE3l08.js">
     <link rel="stylesheet" crossorigin href="./assets/ErrorBoundary-54B-P2yI.css">
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div style="padding:24px;font-family:system-ui,sans-serif;color:#eee;background:#0a1633;">
+        这个页面需要 JavaScript 才能运行。请开启 JavaScript 后刷新。
+      </div>
+    </noscript>
   </body>
 </html>

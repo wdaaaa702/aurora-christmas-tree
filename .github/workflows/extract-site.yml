@@ -1,5 +1,8 @@
 name: Extract site files
 
+# 安全版：只有 zip 存在且通过校验时才改动仓库；
+# 原版两个 if 独立，zip 缺失但残留目录存在时会先删 assets/mediapipe 再拷旧目录。
+
 on:
   push:
     branches: [main]
@@ -7,32 +10,79 @@ on:
       - 'aurora-christmas-tree-netlify.zip'
       - '.github/workflows/extract-site.yml'
   workflow_dispatch:
+
 permissions:
   contents: write
+
+concurrency:
+  group: extract-site
+  cancel-in-progress: false
+
 jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract zip into repository root
+
+      - name: Stage and validate zip
+        id: stage
+        shell: bash
         run: |
-          if [ -f aurora-christmas-tree-netlify.zip ]; then
-            unzip -o aurora-christmas-tree-netlify.zip -d .
-            rm aurora-christmas-tree-netlify.zip
+          set -euo pipefail
+          ZIP=aurora-christmas-tree-netlify.zip
+
+          if [ ! -f "$ZIP" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::没有 zip，跳过（通常是上一次运行已删除 zip）"
+            exit 0
           fi
-          if [ -d aurora-christmas-tree-netlify ]; then
-            rm -rf assets mediapipe
-            cp -r aurora-christmas-tree-netlify/. .
-            rm -rf aurora-christmas-tree-netlify
+
+          STAGE="$(mktemp -d)"
+          unzip -q "$ZIP" -d "$STAGE"
+
+          # 兼容两种 zip 结构：根目录直接有 index.html，或含一层同名目录
+          if [ -f "$STAGE/index.html" ]; then
+            SRC="$STAGE"
+          elif [ -f "$STAGE/aurora-christmas-tree-netlify/index.html" ]; then
+            SRC="$STAGE/aurora-christmas-tree-netlify"
+          else
+            echo "::error::zip 里找不到 index.html，中止，仓库保持原样"
+            exit 1
           fi
-      - name: Commit extracted files
+
+          if [ ! -d "$SRC/assets" ]; then
+            echo "::error::zip 里缺少 assets/ 目录，中止，仓库保持原样"
+            exit 1
+          fi
+
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "src=$SRC" >> "$GITHUB_OUTPUT"
+          echo "::notice::校验通过，待同步目录：$SRC"
+
+      - name: Sync into repository
+        if: steps.stage.outputs.skip == 'false'
+        shell: bash
         run: |
+          set -euo pipefail
+          SRC="${{ steps.stage.outputs.src }}"
+
+          # 只在 staging 校验通过后才删旧目录
+          rm -rf assets mediapipe
+          cp -r "$SRC"/. .
+          rm -f aurora-christmas-tree-netlify.zip
+
+      - name: Commit and push
+        if: steps.stage.outputs.skip == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
           git config user.name "wdaaaa702"
           git config user.email "2323115839@qq.com"
           git add -A
           if git diff --cached --quiet; then
             echo "No changes to commit."
-          else
-            git commit -m "Extract site files from zip"
-            git push
+            exit 0
           fi
+          git commit -m "Extract site files from zip"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push
